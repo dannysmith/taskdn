@@ -4,6 +4,9 @@ description: 'Pre-configured Obsidian vault with templates and bases for Taskdn'
 ---
 
 import { FileTree, LinkButton, Steps } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import starterVaultScreenshot from '@assets/docs/2026-12-18-starter-vault.png'
+import notebookNavigatorScreenshot from '@assets/docs/2026-12-18-starter-vault-notebook-navigator.png'
 
 The starter vault is a ready-made Obsidian vault with templates, [Bases](https://obsidian.md/help/bases) views and example content. Clone it to start managing your tasks in Obsidian, or just to try Taskdn out. It needs Obsidian 1.14 or later.
 
@@ -26,7 +29,7 @@ The starter vault is a ready-made Obsidian vault with templates, [Bases](https:/
 
 </Steps>
 
-Bases, Templates and wikilinks are already turned on, and the date fields are set up as date properties, so there's nothing else to configure. For task widgets in your notes, add the [Taskdn plugin](#taskdn-plugin).
+Bases, Templates and wikilinks are already turned on, and the date fields are set up as date properties, so there's nothing else to configure. For task widgets in your notes, add the [Taskdn plugin](#taskdn-plugin). For a list of each folder's notes beside the file tree, add [Notebook Navigator](#notebook-navigator).
 
 ## Vault Structure
 
@@ -59,12 +62,15 @@ Bases, Templates and wikilinks are already turned on, and the date fields are se
   - Trip Project.md
 - **Start Here.md** (dashboard the vault opens on)
 - example-note.md (demonstrates plugin features)
+- notebook-navigator-settings.json (settings to import into Notebook Navigator)
 - CLAUDE.md (instructions for AI assistants)
 </FileTree>
 
 ## Start Here
 
 `Start Here.md` is a dashboard built from the vault's bases:
+
+<Image src={starterVaultScreenshot} alt="The starter vault in Obsidian, with the Start Here dashboard showing the Today view and the start of the task board" />
 
 - **Today**: in-progress tasks, anything due or scheduled today or earlier, and tasks that became available today
 - **Board**: your tasks as a kanban board. Drag a card to another column to change its status.
@@ -143,9 +149,36 @@ The [Taskdn plugin](/obsidian/plugin) is optional. It renders wikilinks to tasks
 
 The default tasks directory, `tasks`, already matches the vault. Ignoring `Overview.md` stops links to the tasks Overview rendering as a task widget.
 
-### Folder Notes (Optional)
+## Notebook Navigator
 
-If you use the [Folder Notes](https://github.com/LostPaul/obsidian-folder-notes) plugin, set its **Folder note name** to `Overview` and restart Obsidian. Clicking `tasks/`, `projects/` or `areas/` in the file explorer then opens that folder's Overview, and the Overview files are hidden from the file list.
+[Notebook Navigator](https://github.com/johansan/notebook-navigator) is an optional community plugin that replaces the file explorer with a folder tree and, beside it, a list of the notes in the selected folder. The vault includes `notebook-navigator-settings.json`, which sets it up for Taskdn:
+
+<Image src={notebookNavigatorScreenshot} alt="Notebook Navigator in the starter vault, listing projects grouped by status beside the Website Redesign project, whose plan shows Taskdn task widgets" />
+
+- Clicking `tasks/`, `projects/` or `areas/` opens that folder's Overview, and the Overview files are hidden from the list
+- Notes show their `title` rather than their file name
+- Each task shows its status, area, project and dates as pills, coloured like the [desktop app](/desktop/overview)
+- Tasks are grouped by status and sorted by due date, projects are grouped by status with their description, and areas are split into active and archived
+
+<Steps>
+
+1. With the vault open in Obsidian, click this button to open Notebook Navigator's page in Obsidian's plugin browser, then click **Install** and **Enable**:
+
+   <LinkButton href="obsidian://show-plugin?id=notebook-navigator" icon="external">Add to Obsidian</LinkButton>
+
+   If the button doesn't open Obsidian, go to **Settings → Community plugins**, turn on community plugins, click **Browse** and search for "Notebook Navigator".
+
+2. In **Settings → Notebook Navigator → Advanced**, click **Import** next to "Import and export settings", then **Import from file**, and choose `notebook-navigator-settings.json` from the vault's folder.
+
+3. Widen the left sidebar until the folder tree and the note list sit side by side.
+
+</Steps>
+
+Importing replaces Notebook Navigator's settings, so do it before changing any yourself.
+
+### Folder Notes
+
+If you'd rather keep Obsidian's own file explorer, the [Folder Notes](https://github.com/LostPaul/obsidian-folder-notes) plugin can open the Overviews instead. Set its **Folder note name** to `Overview` and restart Obsidian. Clicking `tasks/`, `projects/` or `areas/` in the file explorer then opens that folder's Overview, and the Overview files are hidden from the file list.
 
 ## Web Clipper Template
 
