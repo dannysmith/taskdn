@@ -6,6 +6,7 @@ description: 'Integrate Taskdn with your Obsidian vault'
 import { Image } from 'astro:assets'
 import { LinkButton, Steps } from '@astrojs/starlight/components'
 import obsidianScreenshot from '@assets/obsidian-screenshot-1.png'
+import notebookNavigatorScreenshot from '@assets/docs/2026-12-20-obsidian-notebook-navigator.png'
 import ObsidianDemo from '@components/demos/ObsidianDemo.astro'
 
 <div class="demo-wrapper demo-compact">
@@ -22,6 +23,8 @@ The Obsidian plugin turns wikilinks to task files into interactive widgets. Link
 - **Check off tasks** — Click the checkbox to mark tasks done without leaving your note
 - **Convert checklist items** — Right-click any checklist item to turn it into a Taskdn task file
 - **Inline title replacement** — Display the task's title frontmatter instead of the kebab-case filename, with a status-coloured border
+- **Notebook Navigator support** — See status, due dates and project progress in [Notebook Navigator](#notebook-navigator)'s file list, and update tasks from its right-click menu
+- **Completion dates** — Set `completed-at` automatically when a task is done or dropped, wherever in Obsidian you change it
 
 ## Installation
 
@@ -76,9 +79,12 @@ Open **Settings → Taskdn** to configure the plugin. Changes apply straight awa
 | Tasks directory | Folder containing your task files (default: `tasks`) |
 | Default status for new tasks | Status given to tasks converted from checklist items: `inbox`, `ready` or `icebox` (default: `inbox`) |
 | Show desktop app button | Adds a button to task widgets that opens the task in the [desktop app](/desktop/overview) (default: off) |
-| Ignored files | Task files that never render as widgets, one pattern per line, with `*` as a wildcard. A pattern containing `/` matches a path relative to the tasks directory (`archive/*`). One without matches a file name in any folder (`*-template`) |
+| Ignored files | Task files the plugin leaves alone, one pattern per line, with `*` as a wildcard. A pattern containing `/` matches a path relative to the tasks directory (`archive/*`). One without matches a file name in any folder (`*-template`) |
 | Use task title as inline title | Show the `title` frontmatter instead of the filename in the inline title. Only appears when Obsidian's **Show inline title** is on |
 | Sync filename with task title | Also rename the file when you edit the inline title. Only appears when **Use task title as inline title** is on |
+| Style Notebook Navigator's file list | Show status, due dates and progress in [Notebook Navigator](#notebook-navigator), and add task actions to its right-click menu (default: off) |
+| Projects directory | Folder containing your project files (default: `projects`). Only appears when **Style Notebook Navigator's file list** is on |
+| Areas directory | Folder containing your area files (default: `areas`). Only appears when **Style Notebook Navigator's file list** is on |
 
 ## Usage
 
@@ -147,3 +153,47 @@ The inline title replacement only activates when all of these conditions are met
 3. The file has valid frontmatter with both `title` and `status` fields
 
 For all other files, Obsidian's normal inline title behaviour applies—edits will rename the file as usual.
+
+## Notebook Navigator
+
+[Notebook Navigator](https://github.com/johansan/notebook-navigator) is a community plugin that replaces Obsidian's file explorer with a folder tree and a list of the notes in the selected folder. The Taskdn plugin can show the status, due dates and progress of your tasks, projects and areas in that list, and lets you update tasks without opening them.
+
+<Image src={notebookNavigatorScreenshot} alt="A tasks folder in Notebook Navigator. Each task has a status checkbox and a due label such as '4d overdue', and two deferred tasks are dimmed" />
+
+### Set Up Notebook Navigator
+
+<Steps>
+
+1. Click this button to open Notebook Navigator's page in Obsidian's plugin browser, then click **Install** and **Enable**:
+
+   <LinkButton href="obsidian://show-plugin?id=notebook-navigator" icon="external">Add to Obsidian</LinkButton>
+
+2. In **Settings → Taskdn**, turn on **Style Notebook Navigator's file list**. Two more settings appear for your projects and areas folders. Change them if yours aren't called `projects` and `areas`.
+
+3. If Notebook Navigator already shows `status` and `due` as pills, hide them so you don't see them twice. In **Settings → Notebook Navigator**, click **Configure property keys**, turn off **Show in list** for both, then click **Apply**.
+
+</Steps>
+
+This works with any of Notebook Navigator's layouts, including compact mode, and however you group or sort the list. For a ready-made setup that groups tasks by status and sorts them by due date, see the [starter vault](/obsidian/starter-vault/#notebook-navigator).
+
+### What You'll See
+
+**Tasks** have a checkbox showing their status, in the same colours as the [status border](#status-border). Click it to switch between `ready` and `done`. If a task has a due date, it's at the end of the line: "due in 5d", "due today" in orange, or "3d overdue" in red. Tasks with a `defer-until` date in the future are dimmed until that day.
+
+**Projects** have a ring that fills as you finish their tasks, or an icon if they're blocked, paused, dropped or done. A count such as 2/5 shows how many tasks are done or dropped, out of all the project's tasks. Archived tasks are included.
+
+**Areas** show how many unfinished projects they have, and how many active tasks that aren't in a project. Tasks that are done, dropped, archived, in the icebox or deferred don't count as active.
+
+Done and dropped tasks and projects are struck through.
+
+### Update Tasks from the List
+
+Right-click a task to change its status, or to set or clear its scheduled, due and defer-until dates. To change several tasks at once, select them first, then right-click one of them.
+
+With a single task selected, you can also open it in the [desktop app](/desktop/overview).
+
+## Completion Dates
+
+When a task's status changes to `done` or `dropped`, the plugin makes sure `completed-at` is set, even if you changed the status somewhere else in Obsidian, such as a Bases board or the Properties panel. If you reopen the task, it removes `completed-at`. It sets `updated-at` to today's date at the same time.
+
+This only happens when the plugin sees a status change while Obsidian is open. It doesn't add dates to tasks you finished before.
