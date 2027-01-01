@@ -123,7 +123,7 @@ jobs:
       # --no-sign skips updater signing, so CI needs no secrets (and works for
       # PRs from forks, which don't get them)
       - name: Tauri build
-        uses: tauri-apps/tauri-action@v1.0.0
+        uses: tauri-apps/tauri-action@v1.0.1
         with:
           projectPath: tdn-desktop
           args: ${{ matrix.args }} --no-sign
